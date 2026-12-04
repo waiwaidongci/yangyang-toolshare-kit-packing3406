@@ -25,3 +25,13 @@ docker compose down
 ```
 
 Compose 默认绑定本机端口 19507，命名卷保留数据库。查看 [HTTP 接口](docs/API.md)、[运维说明](docs/OPERATIONS.md)与[业务演示](docs/SCENARIO.md)。
+
+## 分批领用与补领单
+
+器材分批领取、活动改型后续领、补领单快照与停用、退回腾整套库存的独立流程见
+[分批领用说明](docs/KIT_CLAIM.md)，领域代码在 `service/domain/kit_claim.py`，
+演示夹具为 `fixtures/claim_demo.json`。相关测试：
+
+```sh
+python3 -m unittest tests.test_kit_claim_plan tests.test_kit_claim_flow tests.test_kit_claim_scenario
+```

@@ -4,10 +4,12 @@ from . import event_needs as profiles
 from . import packing as selection
 from . import checkout as commitments
 from . import return_checks as feedback
+from . import kit_claim as claims
+from . import kit_claim_workflow as claim_flow
 
 
 def configure(db):
-    for component in (supply, profiles, selection, commitments, feedback):
+    for component in (supply, profiles, selection, commitments, feedback, claims):
         component.configure(db)
 
 
@@ -37,8 +39,10 @@ ACTIONS = {
     "outcome-timeline": feedback.history,
     "reconcile-outcomes": feedback.reconcile,
     "preview-packing": selection.packing_preview,
+    **claim_flow.ACTIONS,
 }
 
 REPLAY_ACTIONS = {
     "publish-kit", "publish-event-needs", "recommend-kit", "report-return",
+    *claim_flow.REPLAY_ACTIONS,
 }

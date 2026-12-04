@@ -1,0 +1,138 @@
+[
+  {
+    "action": "open-claim-activity",
+    "data": {
+      "activity_id": "camp",
+      "audience": "station-a",
+      "kit_quantity": 1,
+      "as_of": 1700000000,
+      "required": {"alpha": 2}
+    },
+    "expect": {"revision": 1, "status": "open"}
+  },
+  {
+    "action": "add-claim-piece",
+    "data": {
+      "activity_id": "camp",
+      "audience": "station-a",
+      "piece_id": "a1",
+      "model": "alpha",
+      "kit_seq": 1,
+      "as_of": 1700000001
+    },
+    "expect": {"state": "stock"}
+  },
+  {
+    "action": "create-replenish-order",
+    "data": {
+      "activity_id": "camp",
+      "audience": "station-a",
+      "order_id": "o1",
+      "as_of": 1700000002
+    },
+    "expect": {"state": "pending", "issued_units": 1, "shortage": {"alpha": 1}}
+  },
+  {
+    "action": "sign-replenish-order",
+    "data": {
+      "activity_id": "camp",
+      "audience": "station-a",
+      "order_id": "o1",
+      "as_of": 1700000003
+    },
+    "expect": {"state": "signed", "issued_units": 1}
+  },
+  {
+    "action": "revise-claim-requirements",
+    "data": {
+      "activity_id": "camp",
+      "audience": "station-a",
+      "as_of": 1700000004,
+      "required": {"alpha": 1, "beta": 1}
+    },
+    "expect": {"revision": 2, "changed": true}
+  },
+  {
+    "action": "add-claim-piece",
+    "data": {
+      "activity_id": "camp",
+      "audience": "station-a",
+      "piece_id": "b1",
+      "model": "beta",
+      "kit_seq": 1,
+      "as_of": 1700000005
+    },
+    "expect": {"state": "stock"}
+  },
+  {
+    "action": "create-replenish-order",
+    "data": {
+      "activity_id": "camp",
+      "audience": "station-a",
+      "order_id": "o2",
+      "as_of": 1700000006
+    },
+    "expect": {"state": "pending", "need_revision": 2, "issued_units": 1}
+  },
+  {
+    "action": "sign-replenish-order",
+    "data": {
+      "activity_id": "camp",
+      "audience": "station-a",
+      "order_id": "o2",
+      "as_of": 1700000007
+    },
+    "expect": {"state": "signed"}
+  },
+  {
+    "action": "read-replenish-order",
+    "data": {
+      "activity_id": "camp",
+      "audience": "station-a",
+      "order_id": "o1",
+      "as_of": 1700000008
+    },
+    "expect": {"state": "signed", "need_revision": 1}
+  },
+  {
+    "action": "revise-claim-requirements",
+    "data": {
+      "activity_id": "camp",
+      "audience": "station-a",
+      "as_of": 1700000009,
+      "status": "closed"
+    },
+    "expect": {"status": "closed", "changed": false}
+  },
+  {
+    "action": "return-claim-piece",
+    "data": {
+      "activity_id": "camp",
+      "audience": "station-a",
+      "piece_id": "a1",
+      "kit_seq": 1,
+      "as_of": 1700000010
+    },
+    "expect": {"state": "stock", "kit_released": false}
+  },
+  {
+    "action": "return-claim-piece",
+    "data": {
+      "activity_id": "camp",
+      "audience": "station-a",
+      "piece_id": "b1",
+      "kit_seq": 1,
+      "as_of": 1700000011
+    },
+    "expect": {"state": "stock", "kit_released": true}
+  },
+  {
+    "action": "claim-activity-status",
+    "data": {
+      "activity_id": "camp",
+      "audience": "station-a",
+      "as_of": 1700000012
+    },
+    "expect": {"status": "closed", "kits_released": 1, "issued": {}, "pool": {"alpha": 1, "beta": 1}}
+  }
+]

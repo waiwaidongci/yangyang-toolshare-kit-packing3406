@@ -4,6 +4,18 @@ from pathlib import Path
 import sqlite3
 
 
+class CommittedRejection(Exception):
+    """Raised after the domain has already written the terminal rejection state.
+
+    The surrounding transaction is committed (not rolled back) so the terminal
+    state survives, then the wrapped ServiceError is surfaced to the caller.
+    """
+
+    def __init__(self, error):
+        super().__init__(error.code)
+        self.error = error
+
+
 class Storage:
     def __init__(self, path, configure):
         self.path = Path(path)
@@ -51,6 +63,25 @@ class Storage:
         try:
             yield
             db.commit()
+        except BaseException:
+            db.rollback()
+            raise
+
+    @staticmethod
+    @contextmanager
+    def committing_transaction(db):
+        """Like transaction, but a CommittedRejection is persisted before propagating.
+
+        Business terminal states (e.g. stopping a stale order) must survive even
+        though the action itself rejects the call.
+        """
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            yield
+            db.commit()
+        except CommittedRejection:
+            db.commit()
+            raise
         except BaseException:
             db.rollback()
             raise

@@ -6,7 +6,7 @@ import sqlite3
 
 from .codec import encode, payload_hash
 from .errors import ServiceError
-from .storage import Storage
+from .storage import Storage, CommittedRejection
 
 REQUEST_ID = re.compile(r"[A-Za-z0-9._:-]{1,128}\Z")
 Action = Callable[[sqlite3.Connection, dict], dict]
@@ -29,7 +29,7 @@ class Application:
         digest = payload_hash(data)
         with self.storage.connection() as db:
             try:
-                with self.storage.transaction(db):
+                with self.storage.committing_transaction(db):
                     if request_id is not None:
                         previous = db.execute(
                             "SELECT action, digest, response FROM service_receipt WHERE request_id=?",
@@ -51,6 +51,9 @@ class Application:
                             (request_id, action, digest, serialized),
                         )
                     return json.loads(serialized), False
+            except CommittedRejection as rejected:
+                # The domain already persisted its terminal state; surface the rejection.
+                raise rejected.error from rejected
             except (ValueError, KeyError, TypeError) as exc:
                 raise ServiceError(422, "invalid_action_input", str(exc)) from exc
             except sqlite3.IntegrityError as exc:
